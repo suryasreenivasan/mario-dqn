@@ -1,0 +1,16 @@
+# build output and local run state
+/target/
+/logs/
+__pycache__/
+gym_bridge/venv/
+.claude/
+
+# old checkpoints from the earlier (no frame skip) setup, ~430 MB, incompatible
+/models/step-*.zip
+
+# resume state: large and changes every 50k steps. best.zip + best_run.txt are kept
+/models/*/latest.zip
+/models/*/progress.properties
+
+# stray copy of test_env.py
+gym_bridge/*.pypython
