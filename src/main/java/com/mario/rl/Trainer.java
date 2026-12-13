@@ -18,9 +18,9 @@ public class Trainer {
 
     static final int    NUM_ACTIONS     = 7;
     static final int    BATCH           = 32;
-    static final int    REPLAY_CAPACITY = 100_000;  // ~0.8 GB of heap
+    static final int    REPLAY_CAPACITY = Integer.getInteger("mario.replay", 100_000);  // ~0.8 GB of heap per 100k
     static final int    MIN_MEM         = 10_000;
-    static final int    TRAIN_EVERY     = 8;      // learning is the bottleneck on CPU; 8 roughly doubles steps/s
+    static final int    TRAIN_EVERY     = Integer.getInteger("mario.trainEvery", 8);  // 8 suits a CPU; a GPU can afford 2
     static final int    TARGET_SYNC     = 10_000;
     static final int    EVAL_EVERY      = 50_000;
     static final double GAMMA           = 0.99;
@@ -112,6 +112,7 @@ public class Trainer {
             online = ModelSerializer.restoreMultiLayerNetwork(latest, true);
             loadProgress();
             System.out.printf("[%s] Resuming from step %d%n", level, steps);
+            System.out.printf("[%s] Learning every %d steps, replay memory %d%n", level, TRAIN_EVERY, REPLAY_CAPACITY);
             if (steps >= FINE_TUNE_AFTER) {
                 online.setLearningRate(FINE_TUNE_LR);
                 System.out.printf("[%s] Fine-tuning: learning rate %.4f%n", level, FINE_TUNE_LR);

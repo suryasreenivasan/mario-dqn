@@ -6,6 +6,9 @@ set -euo pipefail
 LEVEL="${1:-all}"
 BUDGET="${2:-5000000}"
 BACKEND="${3:-cuda}"
+# How often the network learns (every N game steps) and how many past steps it remembers.
+TRAIN_EVERY="${TRAIN_EVERY:-8}"
+REPLAY="${REPLAY:-100000}"
 cd "$(dirname "$0")/.."
 mkdir -p logs
 
@@ -31,7 +34,7 @@ for i in $(seq 1 60); do
 done
 
 # No rest breaks on Colab (-Dmario.rest=0); 6 GB heap fits the free tier's ~12 GB RAM.
-nohup java -Xmx6g -Dmario.rest=0 -Djavacpp.platform=linux-x86_64 \
+nohup java -Xmx6g -Dmario.rest=0 -Dmario.trainEvery="$TRAIN_EVERY" -Dmario.replay="$REPLAY" -Djavacpp.platform=linux-x86_64 \
     -cp "target/classes:$(cat target/cp.txt)" com.mario.rl.Trainer "$LEVEL" "$BUDGET" \
     > logs/train.log 2> logs/train.err.log &
 echo $! > logs/train.pid
