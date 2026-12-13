@@ -7,8 +7,8 @@ LEVEL="${1:-all}"
 BUDGET="${2:-5000000}"
 BACKEND="${3:-cuda}"
 # How often the network learns (every N game steps) and how many past steps it remembers.
-TRAIN_EVERY="${TRAIN_EVERY:-8}"
-REPLAY="${REPLAY:-100000}"
+TRAIN_EVERY="${TRAIN_EVERY:-2}"   # a GPU keeps up; the PC uses 8
+REPLAY="${REPLAY:-250000}"      # ~2 GB of heap
 cd "$(dirname "$0")/.."
 mkdir -p logs
 
