@@ -16,8 +16,15 @@ mvn -q -B -P"$BACKEND" -Djavacpp.platform=linux-x86_64 \
 stamp=$(date +%Y%m%d-%H%M%S)
 for f in train bridge; do [ -f "logs/$f.log" ] && mv "logs/$f.log" "logs/$f-$stamp.log"; done
 
-(cd gym_bridge && nohup venv/bin/python -u server.py > ../logs/bridge.log 2> ../logs/bridge.err.log &
- echo $! > ../logs/bridge.pid)
+# Stop anything left over from an earlier run of this script in the same session.
+pkill -f com.mario.rl.Trainer || true
+pkill -f "python -u server.py" || true
+sleep 2
+
+cd gym_bridge
+nohup venv/bin/python -u server.py > ../logs/bridge.log 2> ../logs/bridge.err.log &
+echo $! > ../logs/bridge.pid
+cd ..
 for i in $(seq 1 60); do
   curl -s -o /dev/null -X POST localhost:5000/reset -H 'Content-Type: application/json' -d '{}' && break
   sleep 1
