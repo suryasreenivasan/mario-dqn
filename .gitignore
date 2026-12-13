@@ -14,3 +14,4 @@ gym_bridge/venv/
 
 # stray copy of test_env.py
 gym_bridge/*.pypython
+/colab/checkpoint.zip

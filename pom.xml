@@ -25,13 +25,6 @@
       <version>${dl4j.version}</version>
     </dependency>
 
-    <!-- ND4J CPU backend (swap for nd4j-cuda-11.x for GPU) -->
-    <dependency>
-      <groupId>org.nd4j</groupId>
-      <artifactId>nd4j-native-platform</artifactId>
-      <version>${dl4j.version}</version>
-    </dependency>
-
     <!-- HTTP client to talk to Python gym bridge -->
     <dependency>
       <groupId>com.squareup.okhttp3</groupId>
@@ -54,6 +47,37 @@
     </dependency>
 
   </dependencies>
+
+  <!-- ND4J backend. Default: CPU. "mvn -Pcuda ..." builds for an NVIDIA GPU
+       (used by colab/run_colab.sh); the CUDA 11.6 + cuDNN libraries come bundled. -->
+  <profiles>
+    <profile>
+      <id>cpu</id>
+      <activation><activeByDefault>true</activeByDefault></activation>
+      <dependencies>
+        <dependency>
+          <groupId>org.nd4j</groupId>
+          <artifactId>nd4j-native-platform</artifactId>
+          <version>${dl4j.version}</version>
+        </dependency>
+      </dependencies>
+    </profile>
+    <profile>
+      <id>cuda</id>
+      <dependencies>
+        <dependency>
+          <groupId>org.nd4j</groupId>
+          <artifactId>nd4j-cuda-11.6-platform</artifactId>
+          <version>${dl4j.version}</version>
+        </dependency>
+        <dependency>
+          <groupId>org.bytedeco</groupId>
+          <artifactId>cuda-platform-redist</artifactId>
+          <version>11.6-8.3-1.5.7</version>
+        </dependency>
+      </dependencies>
+    </profile>
+  </profiles>
 
   <build>
     <plugins>

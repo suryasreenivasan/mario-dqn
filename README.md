@@ -164,6 +164,18 @@ venv\Scripts\python explain_video.py ..\models\1-1\best_run.txt ..\videos\1-1-ex
 venv\Scripts\python plot_progress.py
 ```
 
+## Training on Google Colab (free GPU)
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/suryasreenivasan/mario-dqn/blob/main/colab/mario_dqn_colab.ipynb)
+
+The notebook in `colab/` keeps training on Colab's free T4 GPU instead of your own PC. Open it with the
+badge, pick **Runtime → Change runtime type → T4 GPU**, and run the cells. It clones this repo, downloads
+the newest save from the [`checkpoint` release](https://github.com/suryasreenivasan/mario-dqn/releases/tag/checkpoint),
+builds the trainer with the CUDA backend (`mvn -Pcuda`), and saves progress to your Google Drive every 50k
+steps so it can resume after a disconnect. Copy `My Drive/mario-dqn/models/1-1` back into `models/1-1` to
+continue on your PC. To publish a newer save: `python colab/make_checkpoint.py`, then
+`gh release upload checkpoint colab/checkpoint.zip --clobber`.
+
 ## Credits
 
 - [gym-super-mario-bros](https://github.com/Kautenja/gym-super-mario-bros) and [nes-py](https://github.com/Kautenja/nes-py) by Christian Kauten (emulator and environment)
