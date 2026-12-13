@@ -4,7 +4,7 @@
 # Usage (from the project root):  bash colab/run_colab.sh [all|1-1] [budget] [cuda|cpu]
 set -euo pipefail
 LEVEL="${1:-all}"
-BUDGET="${2:-3000000}"
+BUDGET="${2:-5000000}"
 BACKEND="${3:-cuda}"
 cd "$(dirname "$0")/.."
 mkdir -p logs
