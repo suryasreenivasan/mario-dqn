@@ -15,7 +15,9 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 DOCS = os.path.join(ROOT, 'docs')
 FLAG_X = 3161  # Mario's x when he grabs the 1-1 flagpole
 # Changes made during training (step, label), drawn as markers on the chart.
-CHANGES = [(600_000, 'checkpoint starts'), (700_000, 'anti-wall penalty'), (1_550_000, 'lower learning rate')]
+CHANGES = [(600_000, 'checkpoint starts'), (700_000, 'anti-wall penalty'), (1_550_000, 'lower learning rate'),
+           (2_750_000, 'Colab GPU run'), (4_150_000, 'laptop + Colab split')]
+# Evaluations after the split come from the laptop run; the Colab run's are in docs/TRAINING_LOG.md.
 
 pat = re.compile(r'\[(\S+)\] EVAL step (\d+) \| greedy: (\w+) x=(\d+) \| noisy clears (\d)/4 avgX=(\d+)')
 rows = {}
@@ -56,7 +58,7 @@ if best is not None:
                 textcoords='offset points', color=INK, fontsize=10)
 ax.set_xlabel('Training steps (millions; 1 step = 4 game frames)', color=INK)
 ax.set_ylabel('How far Mario got (x position)', color=INK)
-ax.set_title('Level 1-1: how far the AI gets in its evaluation runs', color=INK, loc='left', fontsize=14, weight='bold')
+ax.set_title('Level 1-1: how far the AI gets in its evaluation runs', color=INK, loc='left', fontsize=14, weight='bold', pad=30)
 ax.set_ylim(0, FLAG_X + 300)
 ax.grid(axis='y', color=GRID, lw=1)
 for side in ('top', 'right'):

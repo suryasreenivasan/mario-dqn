@@ -1,7 +1,8 @@
 # Training log: level 1-1
 
-What happened during training, what was changed, and why. All times are local; training
-ran on one laptop CPU (Intel i5-1035G1, 8 GB RAM). Every evaluation result is in
+What happened during training, what was changed, and why. All times are local. Training
+ran on one laptop CPU (Intel i5-1035G1, 8 GB RAM), plus Google Colab's free T4 GPU from
+Dec 11. Every evaluation result is in
 [`progress.csv`](progress.csv), plotted in [`progress.png`](progress.png).
 
 "Greedy x" = how far Mario gets with no randomness at all. The flagpole is at x ≈ 3161.
@@ -20,6 +21,44 @@ ran on one laptop CPU (Intel i5-1035G1, 8 GB RAM). Every evaluation result is in
 | Dec 7 | 1.4M | New best greedy run: **x = 1521** (about halfway through the level). Noisy average 1184. |
 | Dec 7 | 1.5M | Noisy average reaches **1275**, its best. Greedy x swings: 1521, then 692, then 692. |
 | Dec 7, ~18:10 | 1.55M | **Change: learning-rate decay and more practice at the start.** Adam's learning rate drops from 0.00025 to 0.0001 so the network settles instead of swinging. Checkpoint starts go from 50% to 30% of attempts, because the greedy run keeps dying early (x≈600–700), not late. |
+| Dec 8–11 | 1.6M–2.75M | Slow, noisy climb on the laptop. New best greedy runs: x = 1409 (1.7M), **2226** (2.15M), 2178 (2.35M). The noisy average reaches 2000 at 2.55M. |
+| Dec 11 | 2.75M | **Change: Google Colab GPU training.** Added a CUDA build profile (`mvn -Pcuda`), a Linux launcher and a notebook ([`colab/`](../colab)) that resumes from a published checkpoint and saves to Google Drive every 50k steps. On the GPU the network learns every 2 moves instead of every 8, with a 250k replay memory instead of 100k. |
+| Dec 13, ~09:30 | 2.95M | Colab's free GPU quota ran out mid-run and the runtime shut down (about 48k unsaved steps lost). Training moved back to the laptop, starting from the 2.9M save copied off Drive. |
+| Dec 13 | 3.05M | New best greedy run: **x = 2386**. |
+| Dec 13–15 | 3.1M–4.0M | Greedy x swings between about 300 and 2200 again; the noisy average sits around 1100–2100. The laptop crashed once because its lid was closed, so training now assumes it stays open and plugged in. |
+| Dec 15 | 4.05M | New best greedy run: **x = 2732**, about 430 pixels short of the flagpole. |
+| Dec 15 | 4.10M | **First clear in a test:** 1 of the 4 slightly random runs reached the flag. |
+| Dec 15, ~18:40 | 4.15M | **Change: two separate runs.** The 4.15M save was uploaded to Drive and Colab resumed from it while the laptop also kept training from the same save. The two runs never share saves, so randomness sends them in different directions, and whichever clears first wins. |
+| Dec 15–16 | 4.15M–4.30M | Colab run: greedy x = 2226 (4.20M), 2022 (4.25M), 2042 (4.30M). Laptop run: 2467 (4.20M), **2594 with another 1-of-4 noisy clear** (4.25M), 2466 (4.30M). The laptop went to sleep overnight, which paused its run for about 7 hours. |
+| Dec 16 | 4.30M | **Change: a second trainer using PPO with parallel games** ([`ppo/`](../ppo), see below). The laptop now runs PPO; the Java DQN run continues on Colab. |
+
+## Why Colab's GPU didn't make it faster
+
+Colab ran at about 12 steps/s, the same as the laptop, with the GPU mostly idle (0–30% load).
+The Java trainer does one thing at a time: play one move of one game over HTTP, maybe learn,
+then play the next move. The network is small, so the GPU finishes its part almost instantly,
+and the time goes into the emulator, the HTTP round trip and Java-side data handling. The GPU
+did let the network learn 4 times as often per step (every 2 moves instead of 8), so each step
+taught it more, but steps per second didn't change.
+
+## PPO with parallel games (Dec 16)
+
+To go faster without paying for hardware, [`ppo/train_ppo.py`](../ppo/train_ppo.py) is a second
+trainer, in Python with PyTorch, using PPO (Proximal Policy Optimization), the usual choice for
+Mario:
+
+- **Many games at once.** Each game runs in its own process, and one network call picks the
+  moves for all of them. Frames pass between processes directly, with no HTTP.
+- **Same game setup as the Java trainer:** same emulator code, 7 actions, 4 skipped frames per
+  step and 84x84 grayscale frames, so runs and videos are comparable.
+- **Practice starts near the trouble spot.** 30% of episodes start between 50% and 95% of the way
+  along the furthest run found so far, by replaying its button presses. Since the Java agent
+  keeps failing in the last stretch before the flag, this drills that part much more often.
+  When PPO's own test run gets further, it switches to practising from its own run.
+- **Same goal:** every 20 updates it runs one test with no randomness from the start of the level.
+  The first clean clear is recorded to `videos/1-1-ppo-clear.mp4`.
+
+On the laptop with 6 games it runs at about 55 steps/s, about 4 times the Java trainer.
 
 ## Observations
 

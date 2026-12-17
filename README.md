@@ -11,18 +11,20 @@ reaching the flag. Nobody tells it what a pipe, a Goomba, or a pit is.
 **Videos** (in [`videos/`](videos)):
 - [`1-1-first-flag-explained.mp4`](videos/1-1-first-flag-explained.mp4): the first time it reached the flag, annotated with what the network sees and how it rates every move.
 - [`1-1-first-flag.mp4`](videos/1-1-first-flag.mp4): the same run, plain gameplay.
-- `1-1-ai-clear.mp4`: recorded automatically the first time the AI clears the level with no randomness at all (not reached yet).
+- `1-1-ai-clear.mp4` (Java DQN) and `1-1-ppo-clear.mp4` (PPO): recorded automatically the first time the AI clears the level with no randomness at all (not reached yet).
 
 ## Results so far (level 1-1)
 
 | | |
 |---|---|
-| Training time | ~1.5 days on a laptop CPU (Intel i5-1035G1, 8 GB RAM, no GPU) |
-| Training steps | 1.55 million (1 step = 4 game frames) |
+| Training time | ~10 days, mostly on a laptop CPU (Intel i5-1035G1, 8 GB RAM), plus Google Colab's free GPU |
+| Training steps | 4.3 million (1 step = 4 game frames) |
 | First time reaching the flag | step **612,022** |
-| Best evaluation run (no randomness) | x = **1521** of 3161 (about halfway) |
-| Flag reached in training | hundreds of times since step 612k |
+| Best evaluation run (no randomness) | x = **2732** of 3161 (step 4.05M, about 430 pixels short of the flag) |
+| Clears in tests | 1 of the 4 slightly random runs reached the flag at 4.10M and again at 4.25M |
+| Flag reached in training | thousands of times since step 612k |
 | Level "solved" | not yet: needs a clean no-randomness clear **and** 3 of 4 slightly-random runs clearing |
+| Now | the Java DQN keeps training on Colab; a second, faster PPO trainer runs on the laptop (see below) |
 
 ![Evaluation progress](docs/progress.png)
 
@@ -116,6 +118,11 @@ gym_bridge/
   watch.py              watch the AI via ActionServer
   explain_video.py      renders the annotated "how the AI thinks" video
   plot_progress.py      builds docs/progress.png and docs/progress.csv from the training logs
+ppo/
+  train_ppo.py          PPO trainer with parallel games and practice starts (Python/PyTorch)
+  start_ppo.ps1         start it in the background (log in logs/ppo.log)
+  stop_ppo.ps1          stop it
+colab/                  Google Colab notebook, Linux launcher, checkpoint packer
 models/<level>/         best.zip, latest.zip, progress.properties, best_run.txt, SOLVED
 videos/                 recorded runs
 docs/                   chart, preview GIF, training log
@@ -175,6 +182,24 @@ builds the trainer with the CUDA backend (`mvn -Pcuda`), and saves progress to y
 steps so it can resume after a disconnect. Copy `My Drive/mario-dqn/models/1-1` back into `models/1-1` to
 continue on your PC. To publish a newer save: `python colab/make_checkpoint.py`, then
 `gh release upload checkpoint colab/checkpoint.zip --clobber`.
+
+## Second trainer: PPO with parallel games (Python)
+
+The Java trainer plays one game at a time, so it manages only about 12 steps/s, even on a GPU.
+[`ppo/train_ppo.py`](ppo/train_ppo.py) is a faster alternative in Python/PyTorch. It uses PPO with
+several emulators running in parallel processes, the same game setup as the Java trainer, and
+**practice starts** that drop 30% of episodes into the last half of the level, where the DQN agent
+keeps failing. On the laptop it runs at about 55 steps/s with 6 games. Details are in
+[`docs/TRAINING_LOG.md`](docs/TRAINING_LOG.md#ppo-with-parallel-games-dec-16).
+
+```powershell
+gym_bridge\venv\Scripts\pip install torch --index-url https://download.pytorch.org/whl/cpu
+powershell -ExecutionPolicy Bypass -File ppo\start_ppo.ps1 6   # 6 parallel games, log in logs\ppo.log
+powershell -ExecutionPolicy Bypass -File ppo\stop_ppo.ps1
+```
+
+It saves to `ppo/models/1-1/` at every test and resumes from there. The first clean clear is
+recorded to `videos/1-1-ppo-clear.mp4`.
 
 ## Credits
 
