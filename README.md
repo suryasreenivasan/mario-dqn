@@ -11,7 +11,7 @@ reaching the flag. Nobody tells it what a pipe, a Goomba, or a pit is.
 **Videos** (in [`videos/`](videos)):
 - [`1-1-first-flag-explained.mp4`](videos/1-1-first-flag-explained.mp4): the first time it reached the flag, annotated with what the network sees and how it rates every move.
 - [`1-1-first-flag.mp4`](videos/1-1-first-flag.mp4): the same run, plain gameplay.
-- `1-1-ai-clear.mp4` (Java DQN) and `1-1-ppo-clear.mp4` (PPO): recorded automatically the first time the AI clears the level with no randomness at all (not reached yet).
+- [`1-1-ppo-clear.mp4`](videos/1-1-ppo-clear.mp4): **the AI clearing 1-1 with no randomness at all** (PPO trainer, step 1,090,560).
 
 ## Results so far (level 1-1)
 
@@ -20,11 +20,20 @@ reaching the flag. Nobody tells it what a pipe, a Goomba, or a pit is.
 | Training time | ~10 days, mostly on a laptop CPU (Intel i5-1035G1, 8 GB RAM), plus Google Colab's free GPU |
 | Training steps | 4.3 million (1 step = 4 game frames) |
 | First time reaching the flag | step **612,022** |
-| Best evaluation run (no randomness) | x = **2732** of 3161 (step 4.05M, about 430 pixels short of the flag) |
+| Best Java DQN test (no randomness) | x = **2732** of 3161 (step 4.05M, about 430 pixels short of the flag) |
 | Clears in tests | 1 of the 4 slightly random runs reached the flag at 4.10M and again at 4.25M |
 | Flag reached in training | thousands of times since step 612k |
-| Level "solved" | not yet: needs a clean no-randomness clear **and** 3 of 4 slightly-random runs clearing |
-| Now | the Java DQN keeps training on Colab; a second, faster PPO trainer runs on the laptop (see below) |
+| **Level cleared (no randomness)** | **yes, by the PPO trainer at step 1,090,560**, after about 9 hours on the laptop ([video](videos/1-1-ppo-clear.mp4)) |
+| Java DQN | not cleared after 4.3M steps; best x = 2732 |
+
+**DQN vs PPO on the same laptop:**
+
+| | Java DQN | PPO with parallel games |
+|---|---|---|
+| Steps trained | 4.3 million | **1.09 million** |
+| Speed | ~13 steps/s | ~37 steps/s |
+| Training time | about 10 days | **about 9 hours** |
+| Best test with no randomness | x = 2732 of 3161 | **cleared** |
 
 ![Evaluation progress](docs/progress.png)
 
@@ -200,6 +209,9 @@ powershell -ExecutionPolicy Bypass -File ppo\stop_ppo.ps1
 
 It saves to `ppo/models/1-1/` at every test and resumes from there. The first clean clear is
 recorded to `videos/1-1-ppo-clear.mp4`.
+
+**Result:** it cleared 1-1 with no randomness at step 1,090,560, about 9 hours after it started,
+where the Java DQN hadn't cleared it after 4.3 million steps.
 
 ## Credits
 

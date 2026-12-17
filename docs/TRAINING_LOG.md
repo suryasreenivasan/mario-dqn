@@ -30,7 +30,8 @@ Dec 11. Every evaluation result is in
 | Dec 15 | 4.10M | **First clear in a test:** 1 of the 4 slightly random runs reached the flag. |
 | Dec 15, ~18:40 | 4.15M | **Change: two separate runs.** The 4.15M save was uploaded to Drive and Colab resumed from it while the laptop also kept training from the same save. The two runs never share saves, so randomness sends them in different directions, and whichever clears first wins. |
 | Dec 15–16 | 4.15M–4.30M | Colab run: greedy x = 2226 (4.20M), 2022 (4.25M), 2042 (4.30M). Laptop run: 2467 (4.20M), **2594 with another 1-of-4 noisy clear** (4.25M), 2466 (4.30M). The laptop went to sleep overnight, which paused its run for about 7 hours. |
-| Dec 16 | 4.30M | **Change: a second trainer using PPO with parallel games** ([`ppo/`](../ppo), see below). The laptop now runs PPO; the Java DQN run continues on Colab. |
+| Dec 16 | 4.30M | **Change: a second trainer using PPO with parallel games** ([`ppo/`](../ppo), see below). The laptop now runs PPO. The Java DQN pauses at 4.30M, since Colab's free GPU quota ran out again. |
+| Dec 17, 03:30 | (PPO 1.09M) | **PPO clears 1-1 with no randomness** (see below). |
 
 ## Why Colab's GPU didn't make it faster
 
@@ -58,7 +59,27 @@ Mario:
 - **Same goal:** every 20 updates it runs one test with no randomness from the start of the level.
   The first clean clear is recorded to `videos/1-1-ppo-clear.mp4`.
 
-On the laptop with 6 games it runs at about 55 steps/s, about 4 times the Java trainer.
+On the laptop with 6 games it starts at about 55 steps/s and settles around 37 steps/s,
+about 3 times the Java trainer.
+
+### PPO clears 1-1 (Dec 17)
+
+PPO's own steps, counted from zero. "Best test" = the furthest no-randomness run so far.
+
+| When | PPO step | Best test |
+|---|---|---|
+| Dec 16, 18:36 | 0 | PPO starts on the laptop, 6 games at once. |
+| Dec 16 | 15k–430k | x = 314, then 681, then 722. The early tests die at the first pipes or the first pit, while practice starts already reach the flag hundreds of times. |
+| Dec 16–17 | 584k–783k | Fast climb: x = 1516, 1799, 2130, 2228, 2402, 2473. |
+| Dec 17 | 1,013,760 | x = **3154**, 7 pixels short of the flag. |
+| **Dec 17, 03:30** | **1,090,560** | **Cleared 1-1 with no randomness.** Recorded to [`videos/1-1-ppo-clear.mp4`](../videos/1-1-ppo-clear.mp4); training stopped by itself. |
+
+That took 1.09 million steps and about 9 hours, against 4.3 million steps and about 10 days for
+the Java DQN, which never cleared the level in a test. Three things changed at once, so this
+doesn't isolate one cause:
+- **More data per hour:** 6 games in parallel, about 3 times the speed.
+- **A different algorithm:** PPO's updates are steadier than DQN's swinging Q-values.
+- **More practice where it failed:** starts biased to the end of the level, where DQN kept failing.
 
 ## Observations
 
