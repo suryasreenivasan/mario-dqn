@@ -4,11 +4,19 @@ A Deep Q-Network written in **Java** (DeepLearning4J) that learns to play Super 
 trial and error. It sees only the screen and is rewarded only for moving right and
 reaching the flag. Nobody tells it what a pipe, a Goomba, or a pit is.
 
+**It beat level 1-1.** A second trainer (PPO, 6 games at once) cleared it with no randomness
+after about 9 hours on a laptop, where the first one stalled 429 pixels short after 10 days.
+
+[![22-second video: how the AI went from stuck to beating 1-1 (click to play)](videos/mario-explainer.jpg)](videos/mario-explainer.mp4)
+
+*22-second explainer: click the picture to play it.*
+
 ![The AI playing, with its view and Q-values on the right](docs/preview.gif)
 
 <!-- YouTube: add your video link here -->
 
 **Videos** (in [`videos/`](videos)):
+- [`mario-explainer.mp4`](videos/mario-explainer.mp4): the 22-second explainer above, made with the [/brag](https://github.com/latent-spaces/brag) skill from the project's real footage and results.
 - [`1-1-first-flag-explained.mp4`](videos/1-1-first-flag-explained.mp4): the first time it reached the flag, annotated with what the network sees and how it rates every move.
 - [`1-1-first-flag.mp4`](videos/1-1-first-flag.mp4): the same run, plain gameplay.
 - [`1-1-ppo-clear.mp4`](videos/1-1-ppo-clear.mp4): **the AI clearing 1-1 with no randomness at all** (PPO trainer, step 1,090,560).
